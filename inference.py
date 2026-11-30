@@ -722,19 +722,30 @@ def main(args: InferenceConfig):
 
     generation_config, beatmap_config = get_config(args)
 
-    return generate(
-        args,
-        generation_config=generation_config,
-        beatmap_path=args.beatmap_path,
-        beatmap_config=beatmap_config,
-        model=model,
-        tokenizer=tokenizer,
-        timing_model=timing_model,
-        timing_tokenizer=timing_tokenizer,
-        diff_model=diff_model,
-        diff_tokenizer=diff_tokenizer,
-        refine_model=refine_model,
-    )
+    try:
+        return generate(
+            args,
+            generation_config=generation_config,
+            beatmap_path=args.beatmap_path,
+            beatmap_config=beatmap_config,
+            model=model,
+            tokenizer=tokenizer,
+            timing_model=timing_model,
+            timing_tokenizer=timing_tokenizer,
+            diff_model=diff_model,
+            diff_tokenizer=diff_tokenizer,
+            refine_model=refine_model,
+        )
+    finally:
+        # The compiled decoder cache owns the model and its static CUDA cache.
+        # In standalone inference there is no server shutdown hook to release it,
+        # so every notebook/CLI run would otherwise retain another model on GPU.
+        if args.fast_decoder_loop:
+            from osuT5.osuT5.inference.compiled_decode import clear_decoder_cache
+
+            for loaded_model in (model, timing_model):
+                if loaded_model is not None and not isinstance(loaded_model, InferenceClient):
+                    clear_decoder_cache(loaded_model)
 
 
 if __name__ == "__main__":
