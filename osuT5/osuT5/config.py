@@ -58,9 +58,11 @@ class DataConfig:
     train_dataset_path: str = "/workspace/datasets/MMRS39389"  # Training dataset directory
     train_dataset_start: int = 0  # Training dataset start index
     train_dataset_end: int = 38689  # Training dataset end index
+    train_mapset_ids: Optional[list[int]] = None  # Optional explicit beatmap set IDs for training
     test_dataset_path: str = "/workspace/datasets/MMRS39389"  # Testing/validation dataset directory
     test_dataset_start: int = 38689  # Testing/validation dataset start index
     test_dataset_end: int = 39389  # Testing/validation dataset end index
+    test_mapset_ids: Optional[list[int]] = None  # Optional explicit beatmap set IDs for validation
     src_seq_len: int = 1024
     tgt_seq_len: int = 2048
     sample_rate: int = 16000

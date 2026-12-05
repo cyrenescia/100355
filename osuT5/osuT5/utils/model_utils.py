@@ -575,7 +575,13 @@ def get_dataloaders(tokenizer: Tokenizer, args: TrainConfig, shared: Namespace) 
     for split in ["train", "test"]:
         dataset = datasets[split]
         batch_size = args.optim.batch_size // args.optim.grad_acc
-        num_indices = args.data.train_dataset_end - args.data.train_dataset_start if split == "train" else args.data.test_dataset_end - args.data.test_dataset_start
+        subset_ids = args.data.train_mapset_ids if split == "train" else args.data.test_mapset_ids
+        if subset_ids is not None:
+            num_indices = len(subset_ids)
+        elif split == "train":
+            num_indices = args.data.train_dataset_end - args.data.train_dataset_start
+        else:
+            num_indices = args.data.test_dataset_end - args.data.test_dataset_start
         if num_indices < args.dataloader.num_workers:
             print(f"Warning: Number of {split} samples ({num_indices}) is less than the number of dataloader workers ({args.dataloader.num_workers}). Reducing num_workers to {num_indices}.")
             num_workers = num_indices

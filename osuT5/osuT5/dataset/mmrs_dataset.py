@@ -70,6 +70,8 @@ class MmrsDataset(IterableDataset):
         self.start = args.test_dataset_start if test else args.train_dataset_start
         self.end = args.test_dataset_end if test else args.train_dataset_end
         self.metadata = load_mmrs_metadata(self.path)
+        if subset_ids is None:
+            subset_ids = args.test_mapset_ids if test else args.train_mapset_ids
         self.subset_ids = subset_ids
         self.sample_weights = self._get_sample_weights(args.sample_weights_path)
 
